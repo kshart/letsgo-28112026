@@ -75,23 +75,6 @@ golang服务的整洁架构模板
 - JWT 令牌支持可配置的过期时间
 - 所有传输协议均有认证中间件
 
-### 任务管理
-
-CRUD 操作，支持状态状态机。
-
-| 操作   | REST                         | gRPC                         |
-|------|------------------------------|------------------------------|
-| 创建   | `POST /v1/tasks`             | `TaskService/CreateTask`     |
-| 列表   | `GET /v1/tasks`              | `TaskService/ListTasks`      |
-| 获取   | `GET /v1/tasks/:id`          | `TaskService/GetTask`        |
-| 更新   | `PUT /v1/tasks/:id`          | `TaskService/UpdateTask`     |
-| 状态转换 | `PATCH /v1/tasks/:id/status` | `TaskService/TransitionTask` |
-| 删除   | `DELETE /v1/tasks/:id`       | `TaskService/DeleteTask`     |
-
-- 状态转换：`todo` → `in_progress` → `done`（以及 `in_progress` → `todo`）
-- 支持 `limit`/`offset` 分页和可选状态过滤
-- 任务绑定到已认证的用户
-
 ### 翻译
 
 通过外部 API 进行文本翻译，支持历史记录。
@@ -122,7 +105,7 @@ make compose-up-integration-test
 ### Full docker stack with reverse proxy
 
 ```sh
-make compose-up-all 
+make compose-up-all
 ```
 
 Check services:
@@ -141,7 +124,6 @@ Check services:
 - gRPC:
   - URL: `tcp://grpc.lvh.me:8081` | `tcp://127.0.0.1:8081`
   - [v1/auth.proto](docs/proto/v1/auth.proto)
-  - [v1/task.proto](docs/proto/v1/task.proto)
   - [v1/translation.history.proto](docs/proto/v1/translation.history.proto)
 - PostgreSQL:
   - `postgres://user:myAwEsOm3pa55@w0rd@127.0.0.1:5432/db`
@@ -250,8 +232,8 @@ go run -tags migrate ./cmd/app
 
 #### `internal/controller/amqp_rpc`
 
-简单的 RPC 版本控制。  
-对于 v2，我们需要添加 `amqp_rpc/v2` 文件夹，内容相同。  
+简单的 RPC 版本控制。
+对于 v2，我们需要添加 `amqp_rpc/v2` 文件夹，内容相同。
 并在文件 `internal/controller/amqp_rpc/router.go` 中添加以下行：
 
 ```go
@@ -268,21 +250,19 @@ routes := make(map[string]server.CallHandler)
 
 #### `internal/controller/grpc`
 
-简单的 gRPC 版本控制。  
-对于 v2，我们需要添加 `grpc/v2` 文件夹，内容相同。  
-还需要将 `v2` 文件夹添加到 `docs/proto` 中的 proto 文件中。  
+简单的 gRPC 版本控制。
+对于 v2，我们需要添加 `grpc/v2` 文件夹，内容相同。
+还需要将 `v2` 文件夹添加到 `docs/proto` 中的 proto 文件中。
 并在文件 `internal/controller/grpc/router.go` 中添加以下行：
 
 ```go
 {
     v1.NewAuthRoutes(app, u, l)
-    v1.NewTaskRoutes(app, tk, l)
     v1.NewTranslationRoutes(app, t, l)
 }
 
 {
     v2.NewAuthRoutes(app, u, l)
-    v2.NewTaskRoutes(app, tk, l)
     v2.NewTranslationRoutes(app, t, l)
 }
 
@@ -291,8 +271,8 @@ reflection.Register(app)
 
 #### `internal/controller/nats_rpc`
 
-简单的 RPC 版本控制。  
-对于 v2，我们需要添加 `nats_rpc/v2` 文件夹，内容相同。  
+简单的 RPC 版本控制。
+对于 v2，我们需要添加 `nats_rpc/v2` 文件夹，内容相同。
 并在文件 `internal/controller/nats_rpc/router.go` 中添加以下行：
 
 ```go

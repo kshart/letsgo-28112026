@@ -48,7 +48,6 @@ This template implements four types of servers:
 The template includes three domains to demonstrate multi-service architecture:
 
 - **User Authentication** — registration, login, JWT-based authorization
-- **Task Management** — CRUD operations with status transitions (todo, in_progress, done)
 - **Translation** — text translation with history tracking
 
 All domains are available across all four transports (REST, gRPC, AMQP RPC, NATS RPC).
@@ -80,23 +79,6 @@ Registration, login, and JWT-based authorization.
 - JWT tokens with configurable expiry
 - Auth middleware on all transports
 
-### Task Management
-
-CRUD operations with a status state machine.
-
-| Operation  | REST                         | gRPC                         |
-|------------|------------------------------|------------------------------|
-| Create     | `POST /v1/tasks`             | `TaskService/CreateTask`     |
-| List       | `GET /v1/tasks`              | `TaskService/ListTasks`      |
-| Get        | `GET /v1/tasks/:id`          | `TaskService/GetTask`        |
-| Update     | `PUT /v1/tasks/:id`          | `TaskService/UpdateTask`     |
-| Transition | `PATCH /v1/tasks/:id/status` | `TaskService/TransitionTask` |
-| Delete     | `DELETE /v1/tasks/:id`       | `TaskService/DeleteTask`     |
-
-- Status transitions: `todo` → `in_progress` → `done` (and `in_progress` → `todo`)
-- Pagination with `limit`/`offset` and optional status filter
-- Tasks scoped to the authenticated user
-
 ### Translation
 
 Text translation via external API with history tracking.
@@ -127,7 +109,7 @@ make compose-up-integration-test
 ### Full docker stack with reverse proxy
 
 ```sh
-make compose-up-all 
+make compose-up-all
 ```
 
 Check services:
@@ -146,7 +128,6 @@ Check services:
 - gRPC:
   - URL: `tcp://grpc.lvh.me:8081` | `tcp://127.0.0.1:8081`
   - [v1/auth.proto](docs/proto/v1/auth.proto)
-  - [v1/task.proto](docs/proto/v1/task.proto)
   - [v1/translation.history.proto](docs/proto/v1/translation.history.proto)
 - PostgreSQL:
   - `postgres://user:myAwEsOm3pa55@w0rd@127.0.0.1:5432/db`
@@ -288,13 +269,11 @@ And in the file `internal/controller/grpc/router.go` add the line:
 ```go
 {
     v1.NewAuthRoutes(app, u, l)
-    v1.NewTaskRoutes(app, tk, l)
     v1.NewTranslationRoutes(app, t, l)
 }
 
 {
     v2.NewAuthRoutes(app, u, l)
-    v2.NewTaskRoutes(app, tk, l)
     v2.NewTranslationRoutes(app, t, l)
 }
 

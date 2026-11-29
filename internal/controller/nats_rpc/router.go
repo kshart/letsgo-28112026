@@ -9,11 +9,11 @@ import (
 )
 
 // NewRouter -.
-func NewRouter(t usecase.Translation, u usecase.User, tk usecase.Task, j *jwt.Manager, l logger.Interface) map[string]server.CallHandler {
+func NewRouter(t usecase.Translation, u usecase.User, j *jwt.Manager, l logger.Interface) map[string]server.CallHandler {
 	routes := make(map[string]server.CallHandler)
 
 	{
-		v1.NewRoutes(routes, t, u, tk, j, l)
+		v1.NewRoutes(routes, t, u, j, l)
 	}
 
 	return routes

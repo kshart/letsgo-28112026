@@ -75,23 +75,6 @@
 - JWT-токены с настраиваемым временем жизни
 - Middleware авторизации на всех транспортах
 
-### Управление задачами
-
-CRUD-операции со стейт-машиной статусов.
-
-| Операция      | REST                         | gRPC                         |
-|---------------|------------------------------|------------------------------|
-| Создание      | `POST /v1/tasks`             | `TaskService/CreateTask`     |
-| Список        | `GET /v1/tasks`              | `TaskService/ListTasks`      |
-| Получение     | `GET /v1/tasks/:id`          | `TaskService/GetTask`        |
-| Обновление    | `PUT /v1/tasks/:id`          | `TaskService/UpdateTask`     |
-| Смена статуса | `PATCH /v1/tasks/:id/status` | `TaskService/TransitionTask` |
-| Удаление      | `DELETE /v1/tasks/:id`       | `TaskService/DeleteTask`     |
-
-- Переходы статусов: `todo` → `in_progress` → `done` (и `in_progress` → `todo`)
-- Пагинация с `limit`/`offset` и опциональная фильтрация по статусу
-- Задачи привязаны к аутентифицированному пользователю
-
 ### Перевод
 
 Перевод текста через внешний API с сохранением истории.
@@ -122,7 +105,7 @@ make compose-up-integration-test
 ### Весь docker stack с reverse proxy
 
 ```sh
-make compose-up-all 
+make compose-up-all
 ```
 
 Проверьте сервисы:
@@ -141,7 +124,6 @@ make compose-up-all
 - gRPC:
   - URL: `tcp://grpc.lvh.me:8081` | `tcp://127.0.0.1:8081`
   - [v1/auth.proto](docs/proto/v1/auth.proto)
-  - [v1/task.proto](docs/proto/v1/task.proto)
   - [v1/translation.history.proto](docs/proto/v1/translation.history.proto)
 - PostgreSQL:
   - `postgres://user:myAwEsOm3pa55@w0rd@127.0.0.1:5432/db`
@@ -275,21 +257,19 @@ routes := make(map[string]server.CallHandler)
 
 #### `internal/controller/grpc`
 
-Простое версионирование gRPC.  
-Для версии v2 нужно будет добавить папку `grpc/v2` с таким же содержимым.  
-Также добавьте папку `v2` в proto-файлы в `docs/proto`.  
+Простое версионирование gRPC.
+Для версии v2 нужно будет добавить папку `grpc/v2` с таким же содержимым.
+Также добавьте папку `v2` в proto-файлы в `docs/proto`.
 И в файле `internal/controller/grpc/router.go` добавьте строку:
 
 ```go
 {
     v1.NewAuthRoutes(app, u, l)
-    v1.NewTaskRoutes(app, tk, l)
     v1.NewTranslationRoutes(app, t, l)
 }
 
 {
     v2.NewAuthRoutes(app, u, l)
-    v2.NewTaskRoutes(app, tk, l)
     v2.NewTranslationRoutes(app, t, l)
 }
 

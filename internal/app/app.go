@@ -14,12 +14,10 @@ import (
 	grpcmw "github.com/evrone/go-clean-template/internal/controller/grpc/middleware"
 	natsrpc "github.com/evrone/go-clean-template/internal/controller/nats_rpc"
 	"github.com/evrone/go-clean-template/internal/controller/restapi"
-	persistTaskRepo "github.com/evrone/go-clean-template/internal/repo/persistent/task"
 	persistTranslationRepo "github.com/evrone/go-clean-template/internal/repo/persistent/translation"
 	persistUserRepo "github.com/evrone/go-clean-template/internal/repo/persistent/user"
 	"github.com/evrone/go-clean-template/internal/repo/webapi"
 	"github.com/evrone/go-clean-template/internal/usecase"
-	"github.com/evrone/go-clean-template/internal/usecase/task"
 	"github.com/evrone/go-clean-template/internal/usecase/translation"
 	"github.com/evrone/go-clean-template/internal/usecase/user"
 	"github.com/evrone/go-clean-template/pkg/grpcserver"
@@ -37,7 +35,6 @@ import (
 type useCases struct {
 	translation usecase.Translation
 	user        usecase.User
-	task        usecase.Task
 }
 
 type servers struct {
@@ -49,19 +46,17 @@ type servers struct {
 
 func initUseCases(pg *postgres.Postgres, jwtManager *jwt.Manager) useCases {
 	translationRepo := persistTranslationRepo.New(pg)
-	taskRepo := persistTaskRepo.New(pg)
 	userRepo := persistUserRepo.New(pg)
 
 	return useCases{
 		user:        user.New(userRepo, jwtManager),
-		task:        task.New(taskRepo),
 		translation: translation.New(translationRepo, webapi.New()),
 	}
 }
 
 func initServers(cfg *config.Config, uc useCases, jwtManager *jwt.Manager, l logger.Interface) servers {
 	// RabbitMQ RPC Server
-	rmqRouter := amqprpc.NewRouter(uc.translation, uc.user, uc.task, jwtManager, l)
+	rmqRouter := amqprpc.NewRouter(uc.translation, uc.user, jwtManager, l)
 
 	rmqServer, err := rmqRPCServer.New(cfg.RMQ.URL, cfg.RMQ.ServerExchange, rmqRouter, l)
 	if err != nil {
@@ -69,7 +64,7 @@ func initServers(cfg *config.Config, uc useCases, jwtManager *jwt.Manager, l log
 	}
 
 	// NATS RPC Server
-	natsRouter := natsrpc.NewRouter(uc.translation, uc.user, uc.task, jwtManager, l)
+	natsRouter := natsrpc.NewRouter(uc.translation, uc.user, jwtManager, l)
 
 	natsServer, err := natsRPCServer.New(cfg.NATS.URL, cfg.NATS.ServerExchange, natsRouter, l)
 	if err != nil {
@@ -85,11 +80,11 @@ func initServers(cfg *config.Config, uc useCases, jwtManager *jwt.Manager, l log
 			pbgrpc.StatsHandler(otelgrpc.NewServerHandler()),
 		),
 	)
-	grpc.NewRouter(grpcServer.App, uc.translation, uc.user, uc.task, l)
+	grpc.NewRouter(grpcServer.App, uc.translation, uc.user, l)
 
 	// HTTP Server
 	httpServer := httpserver.New(l, httpserver.Port(cfg.HTTP.Port), httpserver.Prefork(cfg.HTTP.UsePreforkMode))
-	restapi.NewRouter(httpServer.App, cfg, uc.translation, uc.user, uc.task, jwtManager, l)
+	restapi.NewRouter(httpServer.App, cfg, uc.translation, uc.user, jwtManager, l)
 
 	return servers{
 		rmq:  rmqServer,

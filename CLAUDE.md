@@ -1,6 +1,6 @@
 # go-clean-template
 
-Go clean-architecture reference service. Three domains (`user`, `task`, `translation`) exposed
+Go clean-architecture reference service. Three domains (`user`, `translation`) exposed
 over four transports (REST/Fiber, gRPC, RabbitMQ RPC, NATS RPC) from one shared use-case layer.
 Module path: `github.com/evrone/go-clean-template`. The Go version is declared in `go.mod`.
 
@@ -72,7 +72,6 @@ Decide by asking what the code knows about:
 
 | The code knows about… | It belongs in | Shape |
 | --- | --- | --- |
-| nothing but the domain | `internal/entity/<name>.go` | struct + methods (`Task.Transition`, `TaskStatus.Valid`) |
 | a domain rule that spans repositories | `internal/usecase/<domain>/<domain>.go` | method on `UseCase` |
 | SQL, a table, a driver error code | `internal/repo/persistent/<domain>/<domain>.go` | method on `Repo` |
 | an outbound HTTP API | `internal/repo/webapi/<name>.go` | method on the webapi struct |
@@ -81,11 +80,11 @@ Decide by asking what the code knows about:
 
 Layout rules:
 
-- One file per domain per layer, named after the domain (`task.go`, `user.go`, `translation.go`),
+- One file per domain per layer, named after the domain (`user.go`, `translation.go`),
   plus a `tracing.go` in every `usecase/<domain>/` and `repo/persistent/<domain>/` package.
 - Package name matches the directory name. `internal/repo/persistent/translation/` is the one
   violation in the tree — it declares `package persistent`, which is why `internal/app/app.go`
-  imports the three repositories under aliases. Follow `task/` and `user/`, not `translation/`.
+  imports the three repositories under aliases. Follow `user/`, not `translation/`.
 - Constructors are always `New`, return the *interface* from `contracts.go`, and take their
   dependencies as arguments. No package-level state — `gochecknoglobals` and `gochecknoinits` are on.
 - Unexported package constants are prefixed with an underscore (`_defaultEntityCap`,
@@ -112,7 +111,7 @@ shape from a neighbouring handler in the same transport.
 6. **Encode the response.** Return an `entity` type directly only when its JSON shape is already
    the API shape — `entity.User` is safe this way because `PasswordHash` is tagged `json:"-"`.
    Anything with a wrapper, a projection or a different field set gets a type in
-   `<transport>/v1/response/` (`response.TaskList`, `response.Token`). gRPC always converts through
+   `<transport>/v1/response/` (`response.SomeList`, `response.Token`). gRPC always converts through
    `response.New*Response`.
 
 AMQP and NATS handlers are closures returning that transport's `server.CallHandler` —
@@ -124,7 +123,7 @@ reply. Do not hand-build an error envelope there.
 ## Conventions that will bite you
 
 **Traced decorators.** Every repo and use-case constructor returns the *interface*, wrapped:
-`func New(...) usecase.Task { return newTraced(&UseCase{...}) }`. The wrapper lives in
+`func New(...) usecase.Some { return newTraced(&UseCase{...}) }`. The wrapper lives in
 `tracing.go` next to each implementation. Adding a method to a contract means implementing it in
 three places: the interface, the struct, and the `traced*` decorator. Skipping the decorator is a
 compile error that reads as an unrelated interface mismatch.
@@ -134,8 +133,8 @@ directives in the two `contracts.go` files. After any contract change run `make 
 running tests.
 
 **Error style.** Domain failures are sentinel errors in `internal/entity/errors.go`
-(`ErrTaskNotFound`, `ErrTaskForbidden`, `ErrInvalidTransition`, …). Every other error is wrapped
-with the layer path: `fmt.Errorf("TaskUseCase - Create - uc.repo.Store: %w", err)`. The `err113`
+(`ErrInvalidTransition`, …). Every other error is wrapped
+with the layer path: `fmt.Errorf("ErrInvalidTransition - Create - uc.repo.Store: %w", err)`. The `err113`
 linter rejects `errors.New`/`fmt.Errorf` for new dynamic errors — add a sentinel to `entity`
 instead. Controllers are the only place that translates a sentinel into a transport status.
 
@@ -208,7 +207,7 @@ oversight — but say which ones you covered.
 
 ## Adding a whole domain
 
-Work outward from the entity. Every step has a counterpart in the existing `task` domain — read it
+Work outward from the entity. Every step has a counterpart in the existing `user` domain — read it
 before writing.
 
 1. **Entity** — `internal/entity/<domain>.go` with the type and its invariants; new sentinel errors
