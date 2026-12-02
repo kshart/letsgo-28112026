@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"unicode/utf8"
 
 	"github.com/kshart/letsgo-28112026/internal/entity"
 	"github.com/kshart/letsgo-28112026/internal/repo"
@@ -178,10 +179,25 @@ func (r *Repo) Delete(ctx context.Context, uuid string) (entity.Note, error) {
 }
 
 func (r *Repo) search(ctx context.Context, page, perPage uint, fts string) ([]entity.Note, error) {
-	sql, args, err := r.Builder.
+	builder := r.Builder.
 		Select("uuid, title, todos, todos_completed, created_by, created_at, updated_at, updated_uuid, deleted_at").
-		From("notes").
+		From("notes")
+
+	if utf8.RuneCountInString(fts) > 0 {
+		builder = builder.
+			CrossJoin("to_tsquery(regexp_replace(websearch_to_tsquery('russian', ?)::text, '''([^'']+)''', '''\\1'':*', 'g')) as tsquery", fts).
+			Where("notes.fts_vector @@ tsquery").
+			OrderBy("ts_rank(notes.fts_vector, tsquery) desc")
+	} else {
+		builder = builder.
+			OrderBy("created_at")
+	}
+
+	sql, args, err := builder.
+		Limit(uint64(perPage)).
+		Offset(uint64(page * perPage)).
 		ToSql()
+
 	if err != nil {
 		return []entity.Note{}, fmt.Errorf("NoteRepo - search - r.Builder: %w", err)
 	}

@@ -8,6 +8,9 @@ definitions:
       created_by:
         example: 550e8400-e29b-41d4-a716-446655440000
         type: string
+      deleted_at:
+        example: "2026-01-01T00:00:00Z"
+        type: string
       title:
         example: Some note
         type: string
@@ -15,6 +18,9 @@ definitions:
         items:
           $ref: '#/definitions/entity.NoteTodo'
         type: array
+      todos_completed:
+        example: false
+        type: boolean
       updated_at:
         example: "2026-01-01T00:00:00Z"
         type: string
@@ -92,6 +98,22 @@ definitions:
     - email
     - password
     type: object
+  v1.NoteSave:
+    properties:
+      title:
+        example: Заголовок
+        maxLength: 512
+        minLength: 1
+        type: string
+      todos:
+        items:
+          $ref: '#/definitions/v1.TodoSave'
+        maxItems: 32
+        type: array
+    required:
+    - title
+    - todos
+    type: object
   v1.Register:
     properties:
       email:
@@ -110,6 +132,20 @@ definitions:
     - email
     - password
     - username
+    type: object
+  v1.TodoSave:
+    properties:
+      checked:
+        example: false
+        type: boolean
+      description:
+        example: Some Todo
+        maxLength: 128
+        minLength: 1
+        type: string
+    required:
+    - checked
+    - description
     type: object
   v1.Token:
     properties:
@@ -216,7 +252,7 @@ paths:
       description: Get list note
       operationId: note-list
       parameters:
-      - default: 1
+      - default: 0
         description: Page index
         in: query
         name: page
@@ -226,8 +262,7 @@ paths:
         in: query
         name: perPage
         type: integer
-      - default: '""'
-        description: Full text search
+      - description: Full text search
         in: query
         name: fts
         type: string
@@ -255,6 +290,141 @@ paths:
       security:
       - BearerAuth: []
       summary: Get notes
+      tags:
+      - notes
+    post:
+      consumes:
+      - application/json
+      description: Create note
+      operationId: note-create
+      parameters:
+      - description: Note fields
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/v1.NoteSave'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/entity.Note'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/v1.Error'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/v1.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/v1.Error'
+      summary: Create note
+      tags:
+      - notes
+  /notes/{uuid}:
+    get:
+      description: Get note by uuid
+      operationId: note-get
+      parameters:
+      - description: Note uuid
+        in: query
+        name: uuid
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/entity.Note'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/v1.Error'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/v1.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/v1.Error'
+      security:
+      - BearerAuth: []
+      summary: Get note
+      tags:
+      - notes
+    put:
+      description: Update note by uuid
+      operationId: note-update
+      parameters:
+      - description: Note uuid
+        in: query
+        name: uuid
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/entity.Note'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/v1.Error'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/v1.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/v1.Error'
+      security:
+      - BearerAuth: []
+      summary: Update note
+      tags:
+      - notes
+  /notes/{uuid}/delete:
+    post:
+      description: Delete note by uuid
+      operationId: note-delete
+      parameters:
+      - description: Note uuid
+        in: query
+        name: uuid
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/entity.Note'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/v1.Error'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/v1.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/v1.Error'
+      security:
+      - BearerAuth: []
+      summary: Delete note
       tags:
       - notes
   /translation/do-translate:

@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"github.com/kshart/letsgo-28112026/internal/controller/restapi/v1/request"
+	_ "github.com/kshart/letsgo-28112026/internal/controller/restapi/v1/response"
 	"github.com/kshart/letsgo-28112026/internal/entity"
 
 	"github.com/gofiber/fiber/v3"
@@ -16,9 +17,9 @@ import (
 // @ID          note-list
 // @Tags        notes
 // @Produce     json
-// @Param       page     query    uint      false "Page index" default(1)
+// @Param       page     query    uint      false "Page index" default(0)
 // @Param       perPage  query    uint      false "Items per page"  default(10)
-// @Param       fts      query    string    false "Full text search" default("")
+// @Param       fts      query    string    false "Full text search"
 // @Success     200 {object} []entity.Note
 // @Failure     401 {object} response.Error
 // @Failure     404 {object} response.Error
@@ -31,9 +32,9 @@ func (r *V1) noteSearch(ctx fiber.Ctx) error {
 		return errorResponse(ctx, http.StatusUnauthorized, "unauthorized")
 	}
 
-	page, err := strconv.ParseUint(ctx.Query("page", "10"), 10, 16)
+	page, err := strconv.ParseUint(ctx.Query("page", "0"), 10, 16)
 	if err != nil {
-		page = 1
+		page = 0
 	}
 
 	perPage, err := strconv.ParseUint(ctx.Query("perPage", "10"), 10, 8)
@@ -41,7 +42,7 @@ func (r *V1) noteSearch(ctx fiber.Ctx) error {
 		perPage = 10
 	}
 
-	fts := ctx.Query("perPage", "")
+	fts := ctx.Query("fts", "")
 
 	var notes []entity.Note
 	notes, err = r.n.Search(ctx.Context(), uint(page), uint(perPage), fts)
@@ -61,7 +62,7 @@ func (r *V1) noteSearch(ctx fiber.Ctx) error {
 // @Accept      json
 // @Produce     json
 // @Param       request body     request.NoteSave true "Note fields"
-// @Success     200     {object} response.Note
+// @Success     200     {object} entity.Note
 // @Failure     400     {object} response.Error
 // @Failure     401     {object} response.Error
 // @Failure     500     {object} response.Error

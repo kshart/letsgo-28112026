@@ -140,7 +140,7 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "integer",
-                        "default": 1,
+                        "default": 0,
                         "description": "Page index",
                         "name": "page",
                         "in": "query"
@@ -154,7 +154,6 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "default": "\"\"",
                         "description": "Full text search",
                         "name": "fts",
                         "in": "query"
@@ -168,6 +167,214 @@ const docTemplate = `{
                             "items": {
                                 "$ref": "#/definitions/entity.Note"
                             }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/v1.Error"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/v1.Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/v1.Error"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Create note",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "notes"
+                ],
+                "summary": "Create note",
+                "operationId": "note-create",
+                "parameters": [
+                    {
+                        "description": "Note fields",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/v1.NoteSave"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/entity.Note"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/v1.Error"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/v1.Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/v1.Error"
+                        }
+                    }
+                }
+            }
+        },
+        "/notes/{uuid}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Get note by uuid",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "notes"
+                ],
+                "summary": "Get note",
+                "operationId": "note-get",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Note uuid",
+                        "name": "uuid",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/entity.Note"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/v1.Error"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/v1.Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/v1.Error"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Update note by uuid",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "notes"
+                ],
+                "summary": "Update note",
+                "operationId": "note-update",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Note uuid",
+                        "name": "uuid",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/entity.Note"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/v1.Error"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/v1.Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/v1.Error"
+                        }
+                    }
+                }
+            }
+        },
+        "/notes/{uuid}/delete": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Delete note by uuid",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "notes"
+                ],
+                "summary": "Delete note",
+                "operationId": "note-delete",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Note uuid",
+                        "name": "uuid",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/entity.Note"
                         }
                     },
                     "401": {
@@ -344,6 +551,10 @@ const docTemplate = `{
                     "type": "string",
                     "example": "550e8400-e29b-41d4-a716-446655440000"
                 },
+                "deleted_at": {
+                    "type": "string",
+                    "example": "2026-01-01T00:00:00Z"
+                },
                 "title": {
                     "type": "string",
                     "example": "Some note"
@@ -353,6 +564,10 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/entity.NoteTodo"
                     }
+                },
+                "todos_completed": {
+                    "type": "boolean",
+                    "example": false
                 },
                 "updated_at": {
                     "type": "string",
@@ -464,6 +679,28 @@ const docTemplate = `{
                 }
             }
         },
+        "v1.NoteSave": {
+            "type": "object",
+            "required": [
+                "title",
+                "todos"
+            ],
+            "properties": {
+                "title": {
+                    "type": "string",
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "example": "Заголовок"
+                },
+                "todos": {
+                    "type": "array",
+                    "maxItems": 32,
+                    "items": {
+                        "$ref": "#/definitions/v1.TodoSave"
+                    }
+                }
+            }
+        },
         "v1.Register": {
             "type": "object",
             "required": [
@@ -486,6 +723,25 @@ const docTemplate = `{
                     "maxLength": 255,
                     "minLength": 3,
                     "example": "johndoe"
+                }
+            }
+        },
+        "v1.TodoSave": {
+            "type": "object",
+            "required": [
+                "checked",
+                "description"
+            ],
+            "properties": {
+                "checked": {
+                    "type": "boolean",
+                    "example": false
+                },
+                "description": {
+                    "type": "string",
+                    "maxLength": 128,
+                    "minLength": 1,
+                    "example": "Some Todo"
                 }
             }
         },
