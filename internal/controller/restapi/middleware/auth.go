@@ -4,7 +4,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/evrone/go-clean-template/pkg/jwt"
+	"github.com/kshart/letsgo-28112026/pkg/jwt"
+
 	"github.com/gofiber/fiber/v3"
 )
 

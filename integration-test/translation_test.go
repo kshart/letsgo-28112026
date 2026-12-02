@@ -6,9 +6,10 @@ import (
 	"net/http"
 	"testing"
 
-	protov1 "github.com/evrone/go-clean-template/docs/proto/v1"
-	natsClient "github.com/evrone/go-clean-template/pkg/nats/nats_rpc/client"
-	rmqClient "github.com/evrone/go-clean-template/pkg/rabbitmq/rmq_rpc/client"
+	protov1 "github.com/kshart/letsgo-28112026/docs/proto/v1"
+	natsClient "github.com/kshart/letsgo-28112026/pkg/nats/nats_rpc/client"
+	rmqClient "github.com/kshart/letsgo-28112026/pkg/rabbitmq/rmq_rpc/client"
+
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )

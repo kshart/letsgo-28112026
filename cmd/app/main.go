@@ -3,8 +3,8 @@ package main
 import (
 	"log"
 
-	"github.com/evrone/go-clean-template/config"
-	"github.com/evrone/go-clean-template/internal/app"
+	"github.com/kshart/letsgo-28112026/config"
+	"github.com/kshart/letsgo-28112026/internal/app"
 )
 
 func main() {

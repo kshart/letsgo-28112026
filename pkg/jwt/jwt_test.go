@@ -4,7 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/evrone/go-clean-template/pkg/jwt"
+	"github.com/kshart/letsgo-28112026/pkg/jwt"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

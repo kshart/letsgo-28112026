@@ -8,26 +8,29 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/evrone/go-clean-template/config"
-	amqprpc "github.com/evrone/go-clean-template/internal/controller/amqp_rpc"
-	"github.com/evrone/go-clean-template/internal/controller/grpc"
-	grpcmw "github.com/evrone/go-clean-template/internal/controller/grpc/middleware"
-	natsrpc "github.com/evrone/go-clean-template/internal/controller/nats_rpc"
-	"github.com/evrone/go-clean-template/internal/controller/restapi"
-	persistTranslationRepo "github.com/evrone/go-clean-template/internal/repo/persistent/translation"
-	persistUserRepo "github.com/evrone/go-clean-template/internal/repo/persistent/user"
-	"github.com/evrone/go-clean-template/internal/repo/webapi"
-	"github.com/evrone/go-clean-template/internal/usecase"
-	"github.com/evrone/go-clean-template/internal/usecase/translation"
-	"github.com/evrone/go-clean-template/internal/usecase/user"
-	"github.com/evrone/go-clean-template/pkg/grpcserver"
-	"github.com/evrone/go-clean-template/pkg/httpserver"
-	"github.com/evrone/go-clean-template/pkg/jwt"
-	"github.com/evrone/go-clean-template/pkg/logger"
-	natsRPCServer "github.com/evrone/go-clean-template/pkg/nats/nats_rpc/server"
-	"github.com/evrone/go-clean-template/pkg/postgres"
-	rmqRPCServer "github.com/evrone/go-clean-template/pkg/rabbitmq/rmq_rpc/server"
-	"github.com/evrone/go-clean-template/pkg/tracing"
+	"github.com/kshart/letsgo-28112026/config"
+	amqprpc "github.com/kshart/letsgo-28112026/internal/controller/amqp_rpc"
+	"github.com/kshart/letsgo-28112026/internal/controller/grpc"
+	grpcmw "github.com/kshart/letsgo-28112026/internal/controller/grpc/middleware"
+	natsrpc "github.com/kshart/letsgo-28112026/internal/controller/nats_rpc"
+	"github.com/kshart/letsgo-28112026/internal/controller/restapi"
+	persistNoteRepo "github.com/kshart/letsgo-28112026/internal/repo/persistent/note"
+	persistTranslationRepo "github.com/kshart/letsgo-28112026/internal/repo/persistent/translation"
+	persistUserRepo "github.com/kshart/letsgo-28112026/internal/repo/persistent/user"
+	"github.com/kshart/letsgo-28112026/internal/repo/webapi"
+	"github.com/kshart/letsgo-28112026/internal/usecase"
+	"github.com/kshart/letsgo-28112026/internal/usecase/note"
+	"github.com/kshart/letsgo-28112026/internal/usecase/translation"
+	"github.com/kshart/letsgo-28112026/internal/usecase/user"
+	"github.com/kshart/letsgo-28112026/pkg/grpcserver"
+	"github.com/kshart/letsgo-28112026/pkg/httpserver"
+	"github.com/kshart/letsgo-28112026/pkg/jwt"
+	"github.com/kshart/letsgo-28112026/pkg/logger"
+	natsRPCServer "github.com/kshart/letsgo-28112026/pkg/nats/nats_rpc/server"
+	"github.com/kshart/letsgo-28112026/pkg/postgres"
+	rmqRPCServer "github.com/kshart/letsgo-28112026/pkg/rabbitmq/rmq_rpc/server"
+	"github.com/kshart/letsgo-28112026/pkg/tracing"
+
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	pbgrpc "google.golang.org/grpc"
 )
@@ -35,6 +38,7 @@ import (
 type useCases struct {
 	translation usecase.Translation
 	user        usecase.User
+	note        usecase.Note
 }
 
 type servers struct {
@@ -47,10 +51,12 @@ type servers struct {
 func initUseCases(pg *postgres.Postgres, jwtManager *jwt.Manager) useCases {
 	translationRepo := persistTranslationRepo.New(pg)
 	userRepo := persistUserRepo.New(pg)
+	noteRepo := persistNoteRepo.New(pg)
 
 	return useCases{
 		user:        user.New(userRepo, jwtManager),
 		translation: translation.New(translationRepo, webapi.New()),
+		note:        note.New(noteRepo, jwtManager),
 	}
 }
 
@@ -84,7 +90,7 @@ func initServers(cfg *config.Config, uc useCases, jwtManager *jwt.Manager, l log
 
 	// HTTP Server
 	httpServer := httpserver.New(l, httpserver.Port(cfg.HTTP.Port), httpserver.Prefork(cfg.HTTP.UsePreforkMode))
-	restapi.NewRouter(httpServer.App, cfg, uc.translation, uc.user, jwtManager, l)
+	restapi.NewRouter(httpServer.App, cfg, uc.translation, uc.user, uc.note, jwtManager, l)
 
 	return servers{
 		rmq:  rmqServer,

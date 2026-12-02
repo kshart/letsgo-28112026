@@ -4,9 +4,10 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/evrone/go-clean-template/internal/controller/restapi/v1/request"
-	"github.com/evrone/go-clean-template/internal/controller/restapi/v1/response"
-	"github.com/evrone/go-clean-template/internal/entity"
+	"github.com/kshart/letsgo-28112026/internal/controller/restapi/v1/request"
+	"github.com/kshart/letsgo-28112026/internal/controller/restapi/v1/response"
+	"github.com/kshart/letsgo-28112026/internal/entity"
+
 	"github.com/gofiber/fiber/v3"
 )
 

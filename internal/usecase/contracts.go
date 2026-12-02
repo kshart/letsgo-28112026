@@ -4,7 +4,7 @@ package usecase
 import (
 	"context"
 
-	"github.com/evrone/go-clean-template/internal/entity"
+	"github.com/kshart/letsgo-28112026/internal/entity"
 )
 
 //go:generate mockgen -source=contracts.go -destination=./mocks_usecase_test.go -package=usecase_test
@@ -21,5 +21,14 @@ type (
 		Register(ctx context.Context, username, email, password string) (entity.User, error)
 		Login(ctx context.Context, email, password string) (string, error)
 		GetUser(ctx context.Context, userID string) (entity.User, error)
+	}
+
+	// Note -.
+	Note interface {
+		Search(ctx context.Context, page, perPage uint, fts string) ([]entity.Note, error)
+		Create(ctx context.Context, createdBy, title string, todos []entity.NoteTodo) (entity.Note, error)
+		Get(ctx context.Context, uuid string) (entity.Note, error)
+		Update(ctx context.Context, uuid, title string, todos []entity.NoteTodo) (entity.Note, error)
+		Delete(ctx context.Context, uuid string) (entity.Note, error)
 	}
 )

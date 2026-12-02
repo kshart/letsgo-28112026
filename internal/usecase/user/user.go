@@ -5,10 +5,11 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/evrone/go-clean-template/internal/entity"
-	"github.com/evrone/go-clean-template/internal/repo"
-	"github.com/evrone/go-clean-template/internal/usecase"
-	"github.com/evrone/go-clean-template/pkg/jwt"
+	"github.com/kshart/letsgo-28112026/internal/entity"
+	"github.com/kshart/letsgo-28112026/internal/repo"
+	"github.com/kshart/letsgo-28112026/internal/usecase"
+	"github.com/kshart/letsgo-28112026/pkg/jwt"
+
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 )

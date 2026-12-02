@@ -3,15 +3,16 @@ package persistent
 import (
 	"context"
 
-	"github.com/evrone/go-clean-template/internal/entity"
-	"github.com/evrone/go-clean-template/internal/repo"
+	"github.com/kshart/letsgo-28112026/internal/entity"
+	"github.com/kshart/letsgo-28112026/internal/repo"
+
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
 )
 
-const _tracerName = "github.com/evrone/go-clean-template/internal/repo/persistent/task"
+const _tracerName = "github.com/kshart/letsgo-28112026/internal/repo/persistent/task"
 
 // tracedRepo wraps a TranslationRepo with OpenTelemetry spans.
 type tracedRepo struct {

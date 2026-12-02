@@ -3,13 +3,14 @@ package restapi
 import (
 	"net/http"
 
-	"github.com/evrone/go-clean-template/config"
-	_ "github.com/evrone/go-clean-template/docs" // Swagger docs.
-	"github.com/evrone/go-clean-template/internal/controller/restapi/middleware"
-	v1 "github.com/evrone/go-clean-template/internal/controller/restapi/v1"
-	"github.com/evrone/go-clean-template/internal/usecase"
-	"github.com/evrone/go-clean-template/pkg/jwt"
-	"github.com/evrone/go-clean-template/pkg/logger"
+	"github.com/kshart/letsgo-28112026/config"
+	_ "github.com/kshart/letsgo-28112026/docs" // Swagger docs.
+	"github.com/kshart/letsgo-28112026/internal/controller/restapi/middleware"
+	v1 "github.com/kshart/letsgo-28112026/internal/controller/restapi/v1"
+	"github.com/kshart/letsgo-28112026/internal/usecase"
+	"github.com/kshart/letsgo-28112026/pkg/jwt"
+	"github.com/kshart/letsgo-28112026/pkg/logger"
+
 	otelfiber "github.com/gofiber/contrib/v3/otel"
 	fiberprometheus "github.com/gofiber/contrib/v3/prometheus"
 	swagger "github.com/gofiber/contrib/v3/swaggo"
@@ -27,7 +28,7 @@ import (
 //	@securityDefinitions.apikey BearerAuth
 //	@in header
 //	@name Authorization
-func NewRouter(app *fiber.App, cfg *config.Config, t usecase.Translation, u usecase.User, jwtManager *jwt.Manager, l logger.Interface) {
+func NewRouter(app *fiber.App, cfg *config.Config, t usecase.Translation, u usecase.User, n usecase.Note, jwtManager *jwt.Manager, l logger.Interface) {
 	// Options
 	app.Use(middleware.Logger(l))
 	app.Use(middleware.Recovery(l))
@@ -55,6 +56,6 @@ func NewRouter(app *fiber.App, cfg *config.Config, t usecase.Translation, u usec
 			apiV1Group.Use(otelfiber.New())
 		}
 
-		v1.NewRoutes(apiV1Group, t, u, jwtManager, l)
+		v1.NewRoutes(apiV1Group, t, u, n, jwtManager, l)
 	}
 }

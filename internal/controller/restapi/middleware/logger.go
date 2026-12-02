@@ -4,7 +4,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/evrone/go-clean-template/pkg/logger"
+	"github.com/kshart/letsgo-28112026/pkg/logger"
+
 	"github.com/gofiber/fiber/v3"
 )
 

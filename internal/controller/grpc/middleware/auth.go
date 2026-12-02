@@ -3,7 +3,8 @@ package middleware
 import (
 	"context"
 
-	"github.com/evrone/go-clean-template/pkg/jwt"
+	"github.com/kshart/letsgo-28112026/pkg/jwt"
+
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"

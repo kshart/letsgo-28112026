@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/evrone/go-clean-template/internal/entity"
-	"github.com/evrone/go-clean-template/internal/repo"
-	"github.com/evrone/go-clean-template/internal/usecase"
+	"github.com/kshart/letsgo-28112026/internal/entity"
+	"github.com/kshart/letsgo-28112026/internal/repo"
+	"github.com/kshart/letsgo-28112026/internal/usecase"
 )
 
 // UseCase -.

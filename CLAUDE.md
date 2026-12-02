@@ -2,7 +2,7 @@
 
 Go clean-architecture reference service. Three domains (`user`, `translation`) exposed
 over four transports (REST/Fiber, gRPC, RabbitMQ RPC, NATS RPC) from one shared use-case layer.
-Module path: `github.com/evrone/go-clean-template`. The Go version is declared in `go.mod`.
+Module path: `github.com/kshart/letsgo-28112026`. The Go version is declared in `go.mod`.
 
 ## Commands — drive everything through the Makefile
 

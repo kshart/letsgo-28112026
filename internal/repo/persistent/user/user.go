@@ -6,10 +6,11 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/kshart/letsgo-28112026/internal/entity"
+	"github.com/kshart/letsgo-28112026/internal/repo"
+	"github.com/kshart/letsgo-28112026/pkg/postgres"
+
 	sq "github.com/Masterminds/squirrel"
-	"github.com/evrone/go-clean-template/internal/entity"
-	"github.com/evrone/go-clean-template/internal/repo"
-	"github.com/evrone/go-clean-template/pkg/postgres"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 )

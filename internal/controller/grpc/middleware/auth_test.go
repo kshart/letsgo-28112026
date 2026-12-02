@@ -5,8 +5,9 @@ import (
 	"testing"
 	"time"
 
-	grpcmw "github.com/evrone/go-clean-template/internal/controller/grpc/middleware"
-	"github.com/evrone/go-clean-template/pkg/jwt"
+	grpcmw "github.com/kshart/letsgo-28112026/internal/controller/grpc/middleware"
+	"github.com/kshart/letsgo-28112026/pkg/jwt"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"

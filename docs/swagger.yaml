@@ -1,5 +1,39 @@
 basePath: /v1
 definitions:
+  entity.Note:
+    properties:
+      created_at:
+        example: "2026-01-01T00:00:00Z"
+        type: string
+      created_by:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      title:
+        example: Some note
+        type: string
+      todos:
+        items:
+          $ref: '#/definitions/entity.NoteTodo'
+        type: array
+      updated_at:
+        example: "2026-01-01T00:00:00Z"
+        type: string
+      updated_uuid:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      uuid:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+    type: object
+  entity.NoteTodo:
+    properties:
+      checked:
+        example: false
+        type: boolean
+      description:
+        example: Some Todo
+        type: string
+    type: object
   entity.Translation:
     properties:
       destination:
@@ -177,6 +211,52 @@ paths:
       summary: Register
       tags:
       - auth
+  /notes:
+    get:
+      description: Get list note
+      operationId: note-list
+      parameters:
+      - default: 1
+        description: Page index
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Items per page
+        in: query
+        name: perPage
+        type: integer
+      - default: '""'
+        description: Full text search
+        in: query
+        name: fts
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/entity.Note'
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/v1.Error'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/v1.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/v1.Error'
+      security:
+      - BearerAuth: []
+      summary: Get notes
+      tags:
+      - notes
   /translation/do-translate:
     post:
       consumes:

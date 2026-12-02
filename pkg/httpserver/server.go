@@ -6,7 +6,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/evrone/go-clean-template/pkg/logger"
+	"github.com/kshart/letsgo-28112026/pkg/logger"
+
 	"github.com/goccy/go-json"
 	"github.com/gofiber/fiber/v3"
 	"golang.org/x/sync/errgroup"

@@ -4,9 +4,10 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/kshart/letsgo-28112026/internal/entity"
+	"github.com/kshart/letsgo-28112026/internal/repo"
+
 	translator "github.com/Conight/go-googletrans"
-	"github.com/evrone/go-clean-template/internal/entity"
-	"github.com/evrone/go-clean-template/internal/repo"
 )
 
 // TranslationWebAPI -.

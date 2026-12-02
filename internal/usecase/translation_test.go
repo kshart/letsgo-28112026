@@ -5,9 +5,10 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/evrone/go-clean-template/internal/entity"
-	"github.com/evrone/go-clean-template/internal/usecase"
-	"github.com/evrone/go-clean-template/internal/usecase/translation"
+	"github.com/kshart/letsgo-28112026/internal/entity"
+	"github.com/kshart/letsgo-28112026/internal/usecase"
+	"github.com/kshart/letsgo-28112026/internal/usecase/translation"
+
 	"github.com/stretchr/testify/require"
 	"go.uber.org/mock/gomock"
 )

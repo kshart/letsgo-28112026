@@ -4,9 +4,10 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/evrone/go-clean-template/internal/controller/amqp_rpc/v1/request"
-	"github.com/evrone/go-clean-template/internal/controller/amqp_rpc/v1/response"
-	"github.com/evrone/go-clean-template/pkg/rabbitmq/rmq_rpc/server"
+	"github.com/kshart/letsgo-28112026/internal/controller/amqp_rpc/v1/request"
+	"github.com/kshart/letsgo-28112026/internal/controller/amqp_rpc/v1/response"
+	"github.com/kshart/letsgo-28112026/pkg/rabbitmq/rmq_rpc/server"
+
 	"github.com/goccy/go-json"
 	amqp "github.com/rabbitmq/amqp091-go"
 )

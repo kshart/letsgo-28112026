@@ -4,7 +4,7 @@ package repo
 import (
 	"context"
 
-	"github.com/evrone/go-clean-template/internal/entity"
+	"github.com/kshart/letsgo-28112026/internal/entity"
 )
 
 //go:generate mockgen -source=contracts.go -destination=../usecase/mocks_repo_test.go -package=usecase_test
@@ -26,5 +26,14 @@ type (
 		Store(ctx context.Context, user *entity.User) error
 		GetByID(ctx context.Context, id string) (entity.User, error)
 		GetByEmail(ctx context.Context, email string) (entity.User, error)
+	}
+
+	// NoteRepo -.
+	NoteRepo interface {
+		Store(ctx context.Context, note *entity.Note) (entity.Note, error)
+		GetByID(ctx context.Context, uuid string) (entity.Note, error)
+		GetList(ctx context.Context, page, perPage uint, fts string) ([]entity.Note, error)
+		Update(ctx context.Context, uuid, title string, todos []entity.NoteTodo) (entity.Note, error)
+		Delete(ctx context.Context, uuid string) (entity.Note, error)
 	}
 )

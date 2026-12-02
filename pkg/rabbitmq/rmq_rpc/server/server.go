@@ -7,8 +7,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/evrone/go-clean-template/pkg/logger"
-	rmqrpc "github.com/evrone/go-clean-template/pkg/rabbitmq/rmq_rpc"
+	"github.com/kshart/letsgo-28112026/pkg/logger"
+	rmqrpc "github.com/kshart/letsgo-28112026/pkg/rabbitmq/rmq_rpc"
+
 	"github.com/goccy/go-json"
 	amqp "github.com/rabbitmq/amqp091-go"
 	"go.opentelemetry.io/otel"

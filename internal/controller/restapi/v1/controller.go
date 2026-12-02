@@ -1,8 +1,9 @@
 package v1
 
 import (
-	"github.com/evrone/go-clean-template/internal/usecase"
-	"github.com/evrone/go-clean-template/pkg/logger"
+	"github.com/kshart/letsgo-28112026/internal/usecase"
+	"github.com/kshart/letsgo-28112026/pkg/logger"
+
 	"github.com/go-playground/validator/v10"
 )
 
@@ -10,6 +11,7 @@ import (
 type V1 struct {
 	t usecase.Translation
 	u usecase.User
+	n usecase.Note
 	l logger.Interface
 	v *validator.Validate
 }
