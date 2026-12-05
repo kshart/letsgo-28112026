@@ -14,6 +14,7 @@ import (
 	grpcmw "github.com/kshart/letsgo-28112026/internal/controller/grpc/middleware"
 	natsrpc "github.com/kshart/letsgo-28112026/internal/controller/nats_rpc"
 	"github.com/kshart/letsgo-28112026/internal/controller/restapi"
+	"github.com/kshart/letsgo-28112026/internal/controller/socketio"
 	persistNoteRepo "github.com/kshart/letsgo-28112026/internal/repo/persistent/note"
 	persistTranslationRepo "github.com/kshart/letsgo-28112026/internal/repo/persistent/translation"
 	persistUserRepo "github.com/kshart/letsgo-28112026/internal/repo/persistent/user"
@@ -29,6 +30,7 @@ import (
 	natsRPCServer "github.com/kshart/letsgo-28112026/pkg/nats/nats_rpc/server"
 	"github.com/kshart/letsgo-28112026/pkg/postgres"
 	rmqRPCServer "github.com/kshart/letsgo-28112026/pkg/rabbitmq/rmq_rpc/server"
+	"github.com/kshart/letsgo-28112026/pkg/socketioserver"
 	"github.com/kshart/letsgo-28112026/pkg/tracing"
 
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
@@ -42,10 +44,11 @@ type useCases struct {
 }
 
 type servers struct {
-	rmq  *rmqRPCServer.Server
-	nats *natsRPCServer.Server
-	grpc *grpcserver.Server
-	http *httpserver.Server
+	rmq      *rmqRPCServer.Server
+	nats     *natsRPCServer.Server
+	grpc     *grpcserver.Server
+	http     *httpserver.Server
+	socketio *socketioserver.Server
 }
 
 func initUseCases(pg *postgres.Postgres, jwtManager *jwt.Manager) useCases {
@@ -92,11 +95,16 @@ func initServers(cfg *config.Config, uc useCases, jwtManager *jwt.Manager, l log
 	httpServer := httpserver.New(l, httpserver.Port(cfg.HTTP.Port), httpserver.Prefork(cfg.HTTP.UsePreforkMode))
 	restapi.NewRouter(httpServer.App, cfg, uc.translation, uc.user, uc.note, jwtManager, l)
 
+	// SocketIO Server
+	socketIOServer := socketioserver.New(l)
+	socketio.NewRouter(socketIOServer.IO, cfg, l)
+
 	return servers{
-		rmq:  rmqServer,
-		nats: natsServer,
-		grpc: grpcServer,
-		http: httpServer,
+		rmq:      rmqServer,
+		nats:     natsServer,
+		grpc:     grpcServer,
+		http:     httpServer,
+		socketio: socketIOServer,
 	}
 }
 
@@ -105,6 +113,7 @@ func (s *servers) startServers() {
 	s.nats.Start()
 	s.grpc.Start()
 	s.http.Start()
+	s.socketio.Start()
 }
 
 func (s *servers) waitForShutdown(l logger.Interface) {
@@ -124,6 +133,8 @@ func (s *servers) waitForShutdown(l logger.Interface) {
 		l.Error(fmt.Errorf("app - Run - rmqServer.Notify: %w", err))
 	case err = <-s.nats.Notify():
 		l.Error(fmt.Errorf("app - Run - natsServer.Notify: %w", err))
+	case err = <-s.socketio.Notify():
+		l.Error(fmt.Errorf("app - Run - socketioServer.Notify: %w", err))
 	}
 
 	s.shutdownServers(l)
@@ -144,6 +155,10 @@ func (s *servers) shutdownServers(l logger.Interface) {
 
 	if err := s.nats.Shutdown(); err != nil {
 		l.Error(fmt.Errorf("app - Run - natsServer.Shutdown: %w", err))
+	}
+
+	if err := s.socketio.Shutdown(); err != nil {
+		l.Error(fmt.Errorf("app - Run - socketioServer.Shutdown: %w", err))
 	}
 }
 
