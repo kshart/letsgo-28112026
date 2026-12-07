@@ -20,6 +20,7 @@ import (
 	persistUserRepo "github.com/kshart/letsgo-28112026/internal/repo/persistent/user"
 	"github.com/kshart/letsgo-28112026/internal/repo/webapi"
 	"github.com/kshart/letsgo-28112026/internal/usecase"
+	"github.com/kshart/letsgo-28112026/internal/usecase/eventSender"
 	"github.com/kshart/letsgo-28112026/internal/usecase/note"
 	"github.com/kshart/letsgo-28112026/internal/usecase/translation"
 	"github.com/kshart/letsgo-28112026/internal/usecase/user"
@@ -41,6 +42,7 @@ type useCases struct {
 	translation usecase.Translation
 	user        usecase.User
 	note        usecase.Note
+	eventSender usecase.EventSender
 }
 
 type servers struct {
@@ -56,10 +58,13 @@ func initUseCases(pg *postgres.Postgres, jwtManager *jwt.Manager) useCases {
 	userRepo := persistUserRepo.New(pg)
 	noteRepo := persistNoteRepo.New(pg)
 
+	eventSenderUseCase := eventSender.New()
+
 	return useCases{
 		user:        user.New(userRepo, jwtManager),
 		translation: translation.New(translationRepo, webapi.New()),
-		note:        note.New(noteRepo, jwtManager),
+		note:        note.New(noteRepo, eventSenderUseCase, jwtManager),
+		eventSender: eventSenderUseCase,
 	}
 }
 
@@ -97,7 +102,9 @@ func initServers(cfg *config.Config, uc useCases, jwtManager *jwt.Manager, l log
 
 	// SocketIO Server
 	socketIOServer := socketioserver.New(l)
-	socketio.NewRouter(socketIOServer.IO, cfg, l)
+	io := socketIOServer.IO()
+	socketio.NewRouter(io, cfg, l)
+	uc.eventSender.SetIO(io)
 
 	return servers{
 		rmq:      rmqServer,

@@ -5,6 +5,7 @@ import (
 	"context"
 
 	"github.com/kshart/letsgo-28112026/internal/entity"
+	"github.com/zishang520/socket.io/servers/socket/v3"
 )
 
 //go:generate mockgen -source=contracts.go -destination=./mocks_usecase_test.go -package=usecase_test
@@ -30,5 +31,12 @@ type (
 		Get(ctx context.Context, uuid string) (entity.Note, error)
 		Update(ctx context.Context, uuid, title string, todos []entity.NoteTodo) (entity.Note, error)
 		Delete(ctx context.Context, uuid string) (entity.Note, error)
+	}
+
+	// EventSender -.
+	EventSender interface {
+		SetIO(io *socket.Server)
+		NoteCreated(ctx context.Context, note entity.Note) error
+		NoteChanged(ctx context.Context, note entity.Note) error
 	}
 )

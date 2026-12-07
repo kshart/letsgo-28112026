@@ -24,7 +24,7 @@ type Server struct {
 	ctx context.Context
 	eg  *errgroup.Group
 
-	IO              *socket.Server
+	io              *socket.Server
 	httpServer      *http.Server
 	notify          chan error
 	addr            string
@@ -41,7 +41,7 @@ func New(l logger.Interface, optsCustom ...Option) *Server {
 	s := &Server{
 		ctx:             ctx,
 		eg:              group,
-		IO:              nil,
+		io:              nil,
 		notify:          make(chan error, 1),
 		addr:            _defaultAddr,
 		shutdownTimeout: _defaultShutdownTimeout,
@@ -57,7 +57,7 @@ func New(l logger.Interface, optsCustom ...Option) *Server {
 	opts.SetCors(&types.Cors{Origin: "*"})
 
 	io := socket.NewServer(nil, opts)
-	s.IO = io
+	s.io = io
 
 	mux := http.NewServeMux()
 	mux.Handle("/socket.io/", io.ServeHandler(nil))
@@ -73,6 +73,11 @@ func New(l logger.Interface, optsCustom ...Option) *Server {
 	}
 
 	return s
+}
+
+// IO -.
+func (s *Server) IO() *socket.Server {
+	return s.io
 }
 
 // Start -.
@@ -106,7 +111,7 @@ func (s *Server) Shutdown() error {
 	defer cancel()
 
 	ioClosed := make(chan error, 1)
-	s.IO.Close(func(err error) {
+	s.io.Close(func(err error) {
 		ioClosed <- err
 	})
 

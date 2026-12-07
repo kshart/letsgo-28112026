@@ -14,15 +14,17 @@ import (
 
 // UseCase -.
 type UseCase struct {
-	repo repo.NoteRepo
-	jwt  *jwt.Manager
+	repo        repo.NoteRepo
+	eventSender usecase.EventSender
+	jwt         *jwt.Manager
 }
 
 // New returns a Note usecase instrumented with OpenTelemetry tracing spans.
-func New(r repo.NoteRepo, j *jwt.Manager) usecase.Note {
+func New(r repo.NoteRepo, es usecase.EventSender, j *jwt.Manager) usecase.Note {
 	return newTraced(&UseCase{
-		repo: r,
-		jwt:  j,
+		repo:        r,
+		eventSender: es,
+		jwt:         j,
 	})
 }
 
@@ -57,6 +59,8 @@ func (uc *UseCase) Create(ctx context.Context, createdBy, title string, todos []
 		return entity.Note{}, fmt.Errorf("NoteUseCase - Create - n.repo.Store: %w", err)
 	}
 
+	defer uc.eventSender.NoteCreated(ctx, note)
+
 	return note, nil
 }
 
@@ -77,6 +81,8 @@ func (uc *UseCase) Update(ctx context.Context, uuid, title string, todos []entit
 		return entity.Note{}, fmt.Errorf("NoteUseCase - Get - n.repo.GetByID: %w", err)
 	}
 
+	defer uc.eventSender.NoteChanged(ctx, note)
+
 	return note, nil
 }
 
@@ -86,6 +92,8 @@ func (uc *UseCase) Delete(ctx context.Context, uuid string) (entity.Note, error)
 	if err != nil {
 		return entity.Note{}, fmt.Errorf("NoteUseCase - Get - n.repo.GetByID: %w", err)
 	}
+
+	defer uc.eventSender.NoteChanged(ctx, note)
 
 	return note, nil
 }
